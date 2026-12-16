@@ -187,12 +187,45 @@ unless it is sent with a \"Content-Type: application/json\" header."
   :group 'tools)
 
 (defcustom graphql-doc-apis nil
-  "Alist mapping name to an api plist."
+  "Alist of GraphQL APIs that can be selected with `graphql-doc'.
+
+Each element has the form (NAME . API), where NAME is a string used
+to pick the endpoint and API is a plist with these properties:
+
+  :url      The GraphQL endpoint URL (string).  Required.
+  :headers  Alist of (HEADER-NAME . VALUE) strings sent with the
+            introspection request, e.g. an authorization header.
+  :data     Alist of (KEY . VALUE) pairs added to the JSON body of
+            the introspection request, for endpoints that expect
+            extra parameters in the request body.
+
+For example:
+
+  (\"My API\"
+   :url \"https://example.com/graphql\"
+   :headers ((\"Authorization\" . \"Bearer my-token\")))
+
+Entries can also be added with `graphql-doc-add-api'."
   :group 'graphql-doc
-  :type '(alist))
+  :type '(alist
+          :key-type (string :tag "Name")
+          :value-type
+          (plist
+           :tag "API"
+           :options
+           ((:url (string :tag "URL"))
+            (:headers (alist :tag "Headers"
+                             :key-type (string :tag "Header")
+                             :value-type (string :tag "Value")))
+            (:data (alist :tag "Additional body parameters"
+                          :key-type (string :tag "Key")
+                          :value-type (sexp :tag "Value")))))))
 
 (defun graphql-doc-add-api (name api)
-  "Add an entry (NAME . API) to apis alist."
+  "Add an entry (NAME . API) to `graphql-doc-apis'.
+NAME is a string used to select the endpoint with `graphql-doc'.
+API is a plist with at least a :url property.  See variable
+`graphql-doc-apis' for details about the type of API."
   (add-to-list 'graphql-doc-apis `(,name . ,api)))
 
 (defun graphql-doc--get-api (name)
