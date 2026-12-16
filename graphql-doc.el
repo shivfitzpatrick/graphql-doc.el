@@ -136,6 +136,14 @@ fragment TypeRef on __Type {
 (defvar graphql-doc--default-request-verb "POST")
 (defvar graphql-doc--default-payload-key :data)
 
+(defun graphql-doc--with-default-headers (headers)
+  "Return HEADERS with a JSON Content-Type added unless one is already set.
+The request body is JSON-encoded, so most GraphQL servers will reject it
+unless it is sent with a \"Content-Type: application/json\" header."
+  (if (assoc-string "content-type" headers t)
+      headers
+    (cons '("Content-Type" . "application/json") headers)))
+
 (defun graphql-doc--request (url data headers)
   "GraphQL request to URL with DATA and HEADERS."
   (promise-new
@@ -147,7 +155,7 @@ fragment TypeRef on __Type {
        graphql-doc--default-payload-key
        (json-encode data)
        :headers
-       headers
+       (graphql-doc--with-default-headers headers)
        :error
        (cl-function
         (lambda (&key response &allow-other-keys)
